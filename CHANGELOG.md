@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - `temperatureOffset`, `temperatureOffsetPercent`, `humidityOffset` and `humidityOffsetPercent` options to correct readings from sensors warmed by the mirror's electronics ([#38](https://github.com/ryck/MMM-DHT-Sensor/pull/38), thanks [@Aldarande](https://github.com/Aldarande)).
+- [Lucide](https://lucide.dev)-style icons instead of Font Awesome: a thermometer with 0–4 level bars and Lucide's `droplet` for humidity (bundled SVG, ISC License). The module no longer loads `font-awesome.css`.
 - ESLint setup (`node --run lint`), CHANGELOG and CODE_OF_CONDUCT.
 
 ### Fixed
@@ -25,6 +26,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - README: new install instructions (no manual bcm2835 build; Raspberry Pi 5 / libgpiod), Update and Troubleshooting sections, all options documented, notifications are in the module's units, fixed credits and links, MagicMirror² branding.
 - `package.json`: `type`, keywords and description.
 - Helper logs through MagicMirror²'s logger.
+- Styles are scoped to the module (`.MMM-DHT-Sensor .data`).
+- README screenshot updated.
 
 ## [2.0.1] - 2026-02-17
 

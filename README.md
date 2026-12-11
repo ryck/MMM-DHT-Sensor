@@ -6,6 +6,20 @@ This module gets data from DHT11, DHT22 and AM2302 sensors.
 
 ![](MMM-DHT-Sensor.png)
 
+### Icons
+
+The thermometer shows how warm it is relative to `relativeScale`, with [Lucide](https://lucide.dev)-style icons (and Lucide's `droplet` for humidity):
+
+![](screenshots/icons.png)
+
+| Icon | Temperature |
+| --- | --- |
+| no bars | below 0 °C |
+| 1 bar | 0 – 25% of `relativeScale` |
+| 2 bars | 25 – 50% |
+| 3 bars | 50 – 75% |
+| 4 bars | 75% and above |
+
 ## Installation
 
 The module uses [node-dht-sensor](https://github.com/momenso/node-dht-sensor), a native module that is compiled during installation.
@@ -125,4 +139,5 @@ If the module shows **"Sensor read failed"**, check the wiring, `sensorPin` (GPI
 - [Prasanth Sasikumar](https://github.com/prasanthsasikumar) for the [MMM-Temperature-Humidity](https://github.com/prasanthsasikumar/MMM-Temperature-Humidity) module, which I used as reference.
 - [Nick Wootton](https://github.com/nwootton) for the [MMM-UKLiveBusStopInfo](https://github.com/nwootton/MMM-UKLiveBusStopInfo) module, which I used as reference.
 - [Nigel Daniels](https://github.com/nigel-daniels/) for the [MMM-Tube-Status](https://github.com/nigel-daniels/MMM-Tube-Status) module, which I used as reference.
+- [Lucide](https://lucide.dev) for the icon style and the `droplet` / thermometer shapes (ISC License).
 - [Michael Teeuw](https://github.com/MichMich) for the [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror/) framework that made this module possible.

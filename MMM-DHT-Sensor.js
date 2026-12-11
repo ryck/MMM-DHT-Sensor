@@ -5,6 +5,39 @@
  * MIT Licensed.
  */
 
+/* Icons in the style of Lucide (https://lucide.dev): `droplet` and the thermometer
+ * outline (from `thermometer-sun`) are Lucide's; the level bars were added for this module.
+ * Lucide is ISC licensed:
+ *
+ * Copyright (c) 2026 Lucide Icons and Contributors
+ *
+ * Permission to use, copy, modify, and/or distribute this software for any
+ * purpose with or without fee is hereby granted, provided that the above
+ * copyright notice and this permission notice appear in all copies.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+ * WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+ * MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ * ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+ * WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ * ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+ * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+ */
+const ICONS = {
+	"thermometer-empty":
+		'<path d="M8 14.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z" />',
+	"thermometer-quarter":
+		'<path d="M8 14.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z" /><path d="M13 17h6" />',
+	"thermometer-half":
+		'<path d="M8 14.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z" /><path d="M13 17h6" /><path d="M13 13h6" />',
+	"thermometer-three-quarters":
+		'<path d="M8 14.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z" /><path d="M13 17h6" /><path d="M13 13h6" /><path d="M13 9h6" />',
+	"thermometer-full":
+		'<path d="M8 14.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z" /><path d="M13 17h6" /><path d="M13 13h6" /><path d="M13 9h6" /><path d="M13 5h6" />',
+	"droplet":
+		'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7" />',
+};
+
 Module.register("MMM-DHT-Sensor", {
 	defaults: {
 		updateInterval: 60 * 60 * 1000, // Every hour.
@@ -32,7 +65,7 @@ Module.register("MMM-DHT-Sensor", {
 		this.scheduleUpdate(this.config.initialLoadDelay);
 	},
 
-	getStyles: () => ["MMM-DHT-Sensor.css", "font-awesome.css"],
+	getStyles: () => ["MMM-DHT-Sensor.css"],
 
 	//Define header for module.
 	getHeader: function () {
@@ -115,6 +148,28 @@ Module.register("MMM-DHT-Sensor", {
 		this.updateDom(this.config.animationSpeed);
 	},
 
+	// Icons get their own column so the thermometer and the droplet line up
+	createIconCell: function (name) {
+		const cell = document.createElement("td");
+		cell.className = "icon";
+		cell.appendChild(this.createIcon(name));
+		return cell;
+	},
+
+	createIcon: function (name) {
+		const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+		svg.setAttribute("class", `lucide lucide-${name}`);
+		svg.setAttribute("viewBox", "0 0 24 24");
+		svg.setAttribute("fill", "none");
+		svg.setAttribute("stroke", "currentColor");
+		svg.setAttribute("stroke-width", "2");
+		svg.setAttribute("stroke-linecap", "round");
+		svg.setAttribute("stroke-linejoin", "round");
+		svg.setAttribute("aria-hidden", "true");
+		svg.innerHTML = ICONS[name]; // static markup from the table above
+		return svg;
+	},
+
 	// Override dom generator.
 	getDom: function () {
 		const wrapper = document.createElement("div");
@@ -164,74 +219,28 @@ Module.register("MMM-DHT-Sensor", {
 					degreeLabel = "C";
 					break;
 			}
-			let temperatureIcon = '<i class="fas fa-thermometer-full"></i>';
-			// Asign themomether icon.
-			switch (true) {
-				case temperatureRatio < 0:
-					if (this.config.debug) {
-						Log.info(
-							"thermometer-empty " +
-								this.temperature +
-								" - " +
-								temperatureRatio,
-						);
-					}
-					temperatureCell.className += "thermometer-empty";
-					temperatureIcon = '<i class="fas fa-thermometer-empty"></i>';
-					break;
-				case temperatureRatio >= 0 && temperatureRatio < 0.25:
-					if (this.config.debug) {
-						Log.info(
-							"thermometer-quarter " +
-								this.temperature +
-								" - " +
-								temperatureRatio,
-						);
-					}
-					temperatureCell.className += "thermometer-quarter";
-					temperatureIcon = '<i class="fas fa-thermometer-quarter"></i>';
-					break;
-				case temperatureRatio >= 0.25 && temperatureRatio < 0.5:
-					if (this.config.debug) {
-						Log.info(
-							"thermometer-half " + this.temperature + " - " + temperatureRatio,
-						);
-					}
-					temperatureCell.className += "thermometer-half";
-					temperatureIcon = '<i class="fas fa-thermometer-half"></i>';
-					break;
-				case temperatureRatio >= 0.5 && temperatureRatio < 0.75:
-					if (this.config.debug) {
-						Log.info(
-							"thermometer-three-quarters " +
-								this.temperature +
-								" - " +
-								temperatureRatio,
-						);
-					}
-					temperatureCell.className += "thermometer-three-quarters";
-					temperatureIcon = '<i class="fas fa-thermometer-three-quarters"></i>';
-					break;
-				case temperatureRatio > 0.75:
-					if (this.config.debug) {
-						Log.info(
-							"thermometer-full " + this.temperature + " - " + temperatureRatio,
-						);
-					}
-					temperatureCell.className += "thermometer-full";
-					temperatureIcon = '<i class="fas fa-thermometer-full"></i>';
-					break;
+			// Thermometer level: empty below 0°C, then quarter / half / three-quarters / full
+			let level = "full";
+			if (temperatureRatio < 0) {
+				level = "empty";
+			} else if (temperatureRatio < 0.25) {
+				level = "quarter";
+			} else if (temperatureRatio < 0.5) {
+				level = "half";
+			} else if (temperatureRatio < 0.75) {
+				level = "three-quarters";
 			}
-
-			temperatureCell.innerHTML =
-				temperatureIcon + this.temperature + " " + degreeLabel;
-			tempRow.appendChild(temperatureCell);
+			if (this.config.debug) {
+				Log.info(`thermometer-${level} ${this.temperature} - ${temperatureRatio}`);
+			}
+			temperatureCell.className += `thermometer-${level}`;
+			temperatureCell.textContent = `${this.temperature} ${degreeLabel}`;
+			tempRow.append(this.createIconCell(`thermometer-${level}`), temperatureCell);
 
 			const humidityCell = document.createElement("td");
 			humidityCell.className = "data humidity";
-			const humidityIcon = '<i class="fas fa-tint"></i>';
-			humidityCell.innerHTML = humidityIcon + this.humidity + " %";
-			humidRow.appendChild(humidityCell);
+			humidityCell.textContent = `${this.humidity} %`;
+			humidRow.append(this.createIconCell("droplet"), humidityCell);
 
 			dataTable.appendChild(tempRow);
 			dataTable.appendChild(humidRow);
