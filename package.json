@@ -1,6 +1,6 @@
 {
 	"name": "mmm-dht-sensor",
-	"version": "2.1.0",
+	"version": "2.1.1",
 	"description": "MagicMirror² module to get data from DHT11, DHT22 and AM2302 sensors.",
 	"type": "commonjs",
 	"main": "MMM-DHT-Sensor.js",

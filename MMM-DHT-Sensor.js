@@ -127,6 +127,9 @@ Module.register("MMM-DHT-Sensor", {
 		if (Number.isNaN(rawTemp) || Number.isNaN(rawHumidity)) {
 			Log.warn("MMM-DHT-Sensor: Invalid sensor payload", data);
 			this.error = "Invalid sensor reading";
+			this.temperature = null;
+			this.celsius = null;
+			this.humidity = null;
 			this.updateDom(this.config.animationSpeed);
 			return;
 		}
