@@ -1,15 +1,21 @@
 {
 	"name": "mmm-dht-sensor",
-	"version": "2.0.1",
-	"description": "Magic Mirror 2 module to get data from DHT11, DHT22 and AM2302 sensors",
+	"version": "2.1.0",
+	"description": "MagicMirror² module to get data from DHT11, DHT22 and AM2302 sensors.",
+	"type": "commonjs",
 	"main": "MMM-DHT-Sensor.js",
 	"dependencies": {
-		"node-dht-sensor": "latest"
+		"node-dht-sensor": "^0.5.6"
 	},
 	"devDependencies": {
-		"@electron/rebuild": "^4.0.3"
+		"@electron/rebuild": "^4.2.1",
+		"@eslint/js": "^10.0.1",
+		"eslint": "^10.17.0",
+		"globals": "^17.15.0"
 	},
 	"scripts": {
+		"lint": "eslint",
+		"lint:fix": "eslint --fix",
 		"rebuild": "node_modules/.bin/electron-rebuild -e ../../node_modules/electron"
 	},
 	"repository": {
@@ -17,12 +23,12 @@
 		"url": "git+https://github.com/ryck/MMM-DHT-Sensor.git"
 	},
 	"keywords": [
-		"Magic",
-		"Mirror",
-		"Module",
-		"Temperature",
-		"Humidity",
-		"Sensor",
+		"magicmirror",
+		"smart mirror",
+		"module",
+		"temperature",
+		"humidity",
+		"sensor",
 		"DHT11",
 		"DHT22",
 		"AM2302",
@@ -33,5 +39,8 @@
 	"bugs": {
 		"url": "https://github.com/ryck/MMM-DHT-Sensor/issues"
 	},
-	"homepage": "https://github.com/ryck/MMM-DHT-Sensor#readme"
+	"homepage": "https://github.com/ryck/MMM-DHT-Sensor#readme",
+	"allowScripts": {
+		"node-dht-sensor": true
+	}
 }

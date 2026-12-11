@@ -1,75 +1,62 @@
-/* Magic Mirror
+/* MagicMirror²
  * Module: MMM-DHT-Sensor
  *
- * By Ricardo Gonzalez http://www.github.com/ryck/MMM-DHT-Sensor
+ * By Ricardo Gonzalez https://github.com/ryck/MMM-DHT-Sensor
  * MIT Licensed.
  */
 
 const NodeHelper = require("node_helper");
+const Log = require("logger");
 let sensor;
+let loadError;
 
 try {
 	sensor = require("node-dht-sensor");
 } catch (error) {
-	console.error("MMM-DHT-Sensor: Failed to load node-dht-sensor", error);
+	loadError = error;
+	Log.error("MMM-DHT-Sensor: Failed to load node-dht-sensor", error.message);
 }
 
 module.exports = NodeHelper.create({
 	start: function () {
-		this.sensorAvailable = Boolean(sensor);
-		console.log("MMM-DHT-Sensor helper started ...");
-		if (!this.sensorAvailable) {
-			console.warn(
-				"MMM-DHT-Sensor: node-dht-sensor module unavailable; sending null readings.",
-			);
+		Log.log("MMM-DHT-Sensor helper started ...");
+		if (!sensor) {
+			Log.warn("MMM-DHT-Sensor: node-dht-sensor module unavailable; see the README (npm run rebuild).");
 		}
 	},
 	/**
 	 * readSensor()
-	 * Requests sensor data.
+	 * Reads the sensor and sends the reading (or the reason it failed) back to the module.
 	 */
-	readSensor: function (sensorPin, sensorType) {
-		if (!this.sensorAvailable) {
-			this.sendSensorData(null, null);
+	readSensor: function ({ identifier, sensorPin, sensorType }) {
+		const reply = (result) =>
+			this.sendSocketNotification("SENSOR_DATA", Object.assign({ identifier }, result));
+
+		if (!sensor) {
+			reply({ error: `node-dht-sensor could not be loaded (${loadError?.message.split("\n")[0]}). Try npm run rebuild.` });
 			return;
 		}
 
 		if (typeof sensorPin !== "number" || typeof sensorType !== "number") {
-			console.warn("MMM-DHT-Sensor: Invalid sensor configuration", {
-				sensorPin,
-				sensorType,
-			});
-			this.sendSensorData(null, null);
+			Log.warn("MMM-DHT-Sensor: Invalid sensor configuration", { sensorPin, sensorType });
+			reply({ error: "Invalid configuration: sensorPin and sensorType must be numbers" });
 			return;
 		}
 
 		sensor.read(sensorType, sensorPin, (err, temperature, humidity) => {
 			if (err) {
-				console.error("MMM-DHT-Sensor: Sensor read failed", err);
-				this.sendSensorData(null, null);
+				Log.error(`MMM-DHT-Sensor: Sensor read failed (pin ${sensorPin}, type ${sensorType}):`, err.message);
+				reply({ error: `Sensor read failed: ${err.message}` });
 				return;
 			}
-
-			this.sendSensorData(temperature, humidity);
-		});
-	},
-
-	sendSensorData: function (temperature, humidity) {
-		const format = (value) =>
-			typeof value === "number" && Number.isFinite(value)
-				? value.toFixed(2)
-				: null;
-
-		this.sendSocketNotification("SENSOR_DATA", {
-			temperature: format(temperature),
-			humidity: format(humidity),
+			reply({ temperature, humidity });
 		});
 	},
 
 	//Subclass socketNotificationReceived received.
 	socketNotificationReceived: function (notification, payload) {
 		if (notification === "GET_SENSOR_DATA") {
-			this.readSensor(payload.sensorPin, payload.sensorType);
+			this.readSensor(payload);
 		}
 	},
 });

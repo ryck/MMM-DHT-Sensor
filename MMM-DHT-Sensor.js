@@ -1,7 +1,7 @@
-/* Magic Mirror
+/* MagicMirror²
  * Module: MMM-DHT-Sensor
  *
- * By Ricardo Gonzalez http://www.github.com/ryck/MMM-DHT-Sensor
+ * By Ricardo Gonzalez https://github.com/ryck/MMM-DHT-Sensor
  * MIT Licensed.
  */
 
@@ -23,12 +23,13 @@ Module.register("MMM-DHT-Sensor", {
 
 	start: function () {
 		this.temperature = null;
+		this.celsius = null;
 		this.humidity = null;
+		this.error = null;
 		this.loaded = false;
 		this.updateTimer = null;
 		Log.info(`Starting module: ${this.name}`);
 		this.scheduleUpdate(this.config.initialLoadDelay);
-		this.updateSensorData();
 	},
 
 	getStyles: () => ["MMM-DHT-Sensor.css", "font-awesome.css"],
@@ -44,6 +45,7 @@ Module.register("MMM-DHT-Sensor", {
 			Log.info("sendSocketNotification: GET_SENSOR_DATA");
 		}
 		this.sendSocketNotification("GET_SENSOR_DATA", {
+			identifier: this.identifier,
 			sensorPin: this.config.sensorPin,
 			sensorType: this.config.sensorType,
 		});
@@ -73,22 +75,36 @@ Module.register("MMM-DHT-Sensor", {
 			Log.info(data);
 		}
 
+		// Show why there is no reading instead of silently keeping old values
+		this.loaded = true;
+		if (data.error) {
+			this.error = data.error;
+			this.temperature = null;
+			this.celsius = null;
+			this.humidity = null;
+			this.updateDom(this.config.animationSpeed);
+			return;
+		}
+
 		const rawTemp = Number.parseFloat(data.temperature);
 		const rawHumidity = Number.parseFloat(data.humidity);
 		if (Number.isNaN(rawTemp) || Number.isNaN(rawHumidity)) {
 			Log.warn("MMM-DHT-Sensor: Invalid sensor payload", data);
+			this.error = "Invalid sensor reading";
+			this.updateDom(this.config.animationSpeed);
 			return;
 		}
+		this.error = null;
 
 		const roundToTwo = (value) => Math.round(value * 100) / 100;
 		const celsius = roundToTwo(rawTemp * (1 + this.config.temperatureOffsetPercent / 100) + this.config.temperatureOffset);
 		const humidity = roundToTwo(rawHumidity * (1 + this.config.humidityOffsetPercent / 100) + this.config.humidityOffset);
+		this.celsius = celsius;
 		this.temperature =
 			this.config.units === "imperial"
 				? roundToTwo((celsius * 9) / 5 + 32)
 				: celsius;
 		this.humidity = humidity;
-		this.loaded = true;
 
 		if (this.temperature !== null) {
 			this.sendNotification("INDOOR_TEMPERATURE", this.temperature);
@@ -104,19 +120,19 @@ Module.register("MMM-DHT-Sensor", {
 		const wrapper = document.createElement("div");
 
 		if (this.config.sensorPin === "") {
-			wrapper.innerHTML = "Please set the GPIO pin number.";
+			wrapper.textContent = "Please set the GPIO pin number.";
 			wrapper.className = "small";
 			return wrapper;
 		}
 
 		if (this.config.sensorType === "") {
-			wrapper.innerHTML = "Please set the sensor type (11 / 22).";
+			wrapper.textContent = "Please set the sensor type (11 / 22).";
 			wrapper.className = "small";
 			return wrapper;
 		}
 
 		if (!this.loaded) {
-			wrapper.innerHTML = "Loading sensor data...";
+			wrapper.textContent = "Loading sensor data...";
 			wrapper.className = "small";
 			return wrapper;
 		}
@@ -133,7 +149,8 @@ Module.register("MMM-DHT-Sensor", {
 			temperatureCell.className = "data temperature ";
 
 			// Get a 40C ratio value to set the thermometer icon scale.
-			const temperatureRatio = this.temperature / this.config.relativeScale;
+			// Use °C so the icon level doesn't depend on the display units (°F was always "full")
+			const temperatureRatio = this.celsius / this.config.relativeScale;
 
 			let degreeLabel = "";
 			switch (this.config.units) {
@@ -223,7 +240,7 @@ Module.register("MMM-DHT-Sensor", {
 			dataTable.appendChild(row1);
 
 			const messageCell = document.createElement("td");
-			messageCell.innerHTML = "No data returned";
+			messageCell.textContent = this.error || "No data returned";
 			messageCell.className = "bright";
 			row1.appendChild(messageCell);
 		}
@@ -232,7 +249,7 @@ Module.register("MMM-DHT-Sensor", {
 	},
 
 	socketNotificationReceived: function (notification, payload) {
-		if (notification === "SENSOR_DATA") {
+		if (notification === "SENSOR_DATA" && payload.identifier === this.identifier) {
 			this.processSensorData(payload);
 			this.scheduleUpdate(this.config.updateInterval);
 			if (this.config.debug) {
