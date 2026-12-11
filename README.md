@@ -8,17 +8,18 @@ This module gets data from DHT11, DHT22 and AM2302 sensors.
 
 ### Icons
 
-The thermometer shows how warm it is relative to `relativeScale`, with [Lucide](https://lucide.dev)-style icons (and Lucide's `droplet` for humidity):
+The thermometer shows how warm it is relative to `relativeScale`, using [Lucide](https://lucide.dev)'s `thermometer-snowflake` / `thermometer-sun` and matching level icons (plus Lucide's `droplet` for humidity):
 
 ![](screenshots/icons.png)
 
 | Icon | Temperature |
 | --- | --- |
-| no bars | below 0 °C |
+| snowflake | below 0 °C |
 | 1 bar | 0 – 25% of `relativeScale` |
 | 2 bars | 25 – 50% |
 | 3 bars | 50 – 75% |
-| 4 bars | 75% and above |
+| 4 bars | 75 – 100% |
+| sun | above `relativeScale` |
 
 ## Installation
 
@@ -66,7 +67,7 @@ The entry in `config.js` can include the following options:
 | `sensorType`               | **Required** This is the sensor type. It should work for DHT11, DHT22 and AM2302 sensors<br><br>**Type:** `integer`<br> **Possible values:** `11` for DHT11 or `22` for DHT22 / AM2302 |
 | `units`                    | What units to use.<br><br>**Type:** `string`<br>**Possible values:** `metric` = Celsius, `imperial` = Fahrenheit <br> **Default value:** `config.units` (from your MagicMirror² config) |
 | `updateInterval`           | How often the sensor data is updated. (Milliseconds)<br><br>**Type:** `integer`<br>**Default value:** `60 * 60 * 1000` (1 hour) |
-| `relativeScale`            | Temperature (in °C) at which the thermometer icon is full. The icon shows ¼, ½ and ¾ at the matching fractions of this value.<br><br>**Type:** `integer`<br>**Default value:** `30` |
+| `relativeScale`            | Temperature (in °C) at which the thermometer icon shows 4 bars; above it the icon becomes a sun. See [Icons](#icons).<br><br>**Type:** `integer`<br>**Default value:** `30` |
 | `temperatureOffset`        | Fixed correction added to the temperature, in °C (e.g. `-3` if the sensor is warmed by the mirror's electronics).<br><br>**Type:** `number`<br>**Default value:** `0` |
 | `temperatureOffsetPercent` | Percentage correction applied to the temperature.<br><br>**Type:** `number`<br>**Default value:** `0` |
 | `humidityOffset`           | Fixed correction added to the humidity, in %.<br><br>**Type:** `number`<br>**Default value:** `0` |
@@ -139,5 +140,5 @@ If the module shows **"Sensor read failed"**, check the wiring, `sensorPin` (GPI
 - [Prasanth Sasikumar](https://github.com/prasanthsasikumar) for the [MMM-Temperature-Humidity](https://github.com/prasanthsasikumar/MMM-Temperature-Humidity) module, which I used as reference.
 - [Nick Wootton](https://github.com/nwootton) for the [MMM-UKLiveBusStopInfo](https://github.com/nwootton/MMM-UKLiveBusStopInfo) module, which I used as reference.
 - [Nigel Daniels](https://github.com/nigel-daniels/) for the [MMM-Tube-Status](https://github.com/nigel-daniels/MMM-Tube-Status) module, which I used as reference.
-- [Lucide](https://lucide.dev) for the icon style and the `droplet` / thermometer shapes (ISC License).
+- [Lucide](https://lucide.dev) for the `droplet`, `thermometer-snowflake` and `thermometer-sun` icons and the thermometer used by the level icons (ISC License).
 - [Michael Teeuw](https://github.com/MichMich) for the [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror/) framework that made this module possible.

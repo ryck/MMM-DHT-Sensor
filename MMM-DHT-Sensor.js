@@ -5,8 +5,9 @@
  * MIT Licensed.
  */
 
-/* Icons in the style of Lucide (https://lucide.dev): `droplet` and the thermometer
- * outline (from `thermometer-sun`) are Lucide's; the level bars were added for this module.
+/* Icons from Lucide (https://lucide.dev): `droplet`, `thermometer-snowflake` and
+ * `thermometer-sun` are Lucide's; the level icons reuse their thermometer with graduated
+ * bars added for this module.
  * Lucide is ISC licensed:
  *
  * Copyright (c) 2026 Lucide Icons and Contributors
@@ -24,16 +25,18 @@
  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  */
 const ICONS = {
-	"thermometer-empty":
-		'<path d="M8 14.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z" />',
+	"thermometer-snowflake":
+		'<path d="m10 20-1.25-2.5L6 18" /><path d="M10 4 8.75 6.5 6 6" /><path d="M10.585 15H10" /><path d="M2 12h6.5L10 9" /><path d="M20 14.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z" /><path d="m4 10 1.5 2L4 14" /><path d="m7 21 3-6-1.5-3" /><path d="m7 3 3 6h2" />',
 	"thermometer-quarter":
-		'<path d="M8 14.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z" /><path d="M13 17h6" />',
+		'<path d="M20 14.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z" /><path d="M8 17H10" />',
 	"thermometer-half":
-		'<path d="M8 14.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z" /><path d="M13 17h6" /><path d="M13 13h6" />',
+		'<path d="M20 14.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z" /><path d="M8 17H10" /><path d="M6 13H10" />',
 	"thermometer-three-quarters":
-		'<path d="M8 14.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z" /><path d="M13 17h6" /><path d="M13 13h6" /><path d="M13 9h6" />',
+		'<path d="M20 14.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z" /><path d="M8 17H10" /><path d="M6 13H10" /><path d="M4 9H10" />',
 	"thermometer-full":
-		'<path d="M8 14.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z" /><path d="M13 17h6" /><path d="M13 13h6" /><path d="M13 9h6" /><path d="M13 5h6" />',
+		'<path d="M20 14.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z" /><path d="M8 17H10" /><path d="M6 13H10" /><path d="M4 9H10" /><path d="M2 5H10" />',
+	"thermometer-sun":
+		'<path d="M12 2v2" /><path d="M12 8a4 4 0 0 0-1.645 7.647" /><path d="M2 12h2" /><path d="M20 14.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z" /><path d="m4.93 4.93 1.41 1.41" /><path d="m6.34 17.66-1.41 1.41" />',
 	"droplet":
 		'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7" />',
 };
@@ -219,16 +222,18 @@ Module.register("MMM-DHT-Sensor", {
 					degreeLabel = "C";
 					break;
 			}
-			// Thermometer level: empty below 0°C, then quarter / half / three-quarters / full
-			let level = "full";
+			// Thermometer icon: snowflake below 0°C, 1-4 bars up to relativeScale, sun above it
+			let level = "sun";
 			if (temperatureRatio < 0) {
-				level = "empty";
+				level = "snowflake";
 			} else if (temperatureRatio < 0.25) {
 				level = "quarter";
 			} else if (temperatureRatio < 0.5) {
 				level = "half";
 			} else if (temperatureRatio < 0.75) {
 				level = "three-quarters";
+			} else if (temperatureRatio <= 1) {
+				level = "full";
 			}
 			if (this.config.debug) {
 				Log.info(`thermometer-${level} ${this.temperature} - ${temperatureRatio}`);
