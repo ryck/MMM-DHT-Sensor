@@ -1,8 +1,22 @@
-.data {
+.MMM-DHT-Sensor .data {
 	text-align: right;
 }
 
-.data i {
-	width: 20px;
-	text-align: center;
+.MMM-DHT-Sensor .icon {
+	width: 1.2em;
+	padding-left: 0.3em;
+	padding-right: 6px;
+	text-align: left;
+}
+
+.MMM-DHT-Sensor .icon .lucide {
+	display: block;
+	width: 1.2em;
+	height: 1.2em;
+}
+
+/* The thermometer tube is drawn at x=18 of 24 (like Lucide's thermometer-sun), the droplet
+   is centred at x=12: shift the thermometer back by 6/24 of the icon size so they line up */
+.MMM-DHT-Sensor .icon [class*="lucide-thermometer"] {
+	margin-left: -0.3em;
 }
