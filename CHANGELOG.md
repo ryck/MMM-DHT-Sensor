@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.1.1] - 2026-12-11
+
+### Fixed
+
+- An invalid reading after a good one kept showing the old values instead of "Invalid sensor reading".
+- README: Raspberry Pi 5 rebuild steps now keep the `libgpiod` backend (`npm_config_use_libgpiod=true`) for both `npm install` and `npm run rebuild`.
+
 ## [2.1.0] - 2026-12-11
 
 ### Added
@@ -35,5 +42,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Replaced the deprecated `electron-rebuild` dev dependency with `@electron/rebuild`.
 
+[2.1.1]: https://github.com/ryck/MMM-DHT-Sensor/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/ryck/MMM-DHT-Sensor/compare/a58a020...v2.1.0
 [2.0.1]: https://github.com/ryck/MMM-DHT-Sensor/commit/a58a020

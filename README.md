@@ -121,12 +121,22 @@ NODE_MODULE_VERSION 48. This version of Node.js requires
 NODE_MODULE_VERSION 53.
 ```
 
-the native module was built for a different Node.js / Electron version. Rebuild it for MagicMirror²'s Electron:
+the native module was built for a different Node.js / Electron version. Rebuild it for MagicMirror²'s Electron.
+
+Raspberry Pi 1 – 4:
 
 ```bash
 cd ~/MagicMirror/modules/MMM-DHT-Sensor
 npm install
 npm run rebuild
+```
+
+Raspberry Pi 5 (keep the `libgpiod` backend for both steps; without it the rebuild falls back to bcm2835, which doesn't work on a Pi 5):
+
+```bash
+cd ~/MagicMirror/modules/MMM-DHT-Sensor
+npm_config_use_libgpiod=true npm install
+npm_config_use_libgpiod=true npm run rebuild
 ```
 
 If the module shows **"Sensor read failed"**, check the wiring, `sensorPin` (GPIO number, not the physical pin) and `sensorType`.
